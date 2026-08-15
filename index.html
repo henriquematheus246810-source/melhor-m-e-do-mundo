@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uma mensagem especial para a melhor mãe do mundo</title>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose: #c9748a;
+    --rose-light: #f0c4cf;
+    --gold: #d4a853;
+    --cream: #fdf6ee;
+    --paper: #fef9f2;
+    --text: #4a3728;
+    --text-light: #7a5c4e;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Georgia', serif;
+    background: linear-gradient(135deg, #1a0a10 0%, #2d1020 40%, #1a0a10 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ===== PARTÍCULAS ===== */
+  #particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    font-size: 14px;
+    opacity: 0;
+    animation: floatUp linear infinite;
+    user-select: none;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ===== TELA INICIAL ===== */
+  #intro {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    padding: 20px;
+    text-align: center;
+    transition: opacity 0.8s ease;
+  }
+
+  #intro.hide { opacity: 0; pointer-events: none; }
+
+  .intro-phrase {
+    color: var(--rose-light);
+    font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+    letter-spacing: 0.08em;
+    font-style: italic;
+    text-shadow: 0 0 20px rgba(201,116,138,0.5);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:0.8} 50%{opacity:1} }
+
+  /* ===== ENVELOPE ===== */
+  .envelope-wrap {
+    position: relative;
+    width: min(320px, 85vw);
+    height: min(220px, 58vw);
+    cursor: pointer;
+    filter: drop-shadow(0 8px 32px rgba(201,116,138,0.35));
+  }
+
+  .envelope-body {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #8b3a52 0%, #6b2a3e 100%);
+    border-radius: 4px 4px 8px 8px;
+    overflow: hidden;
+  }
+
+  /* Flap inferior */
+  .envelope-body::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 55%;
+    background: linear-gradient(180deg, #7a3347 0%, #5c2235 100%);
+    clip-path: polygon(0 100%, 50% 0%, 100% 100%);
+  }
+
+  /* Flap superior (tampa) */
+  .envelope-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 55%;
+    background: linear-gradient(160deg, #a04060 0%, #7a2d45 100%);
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    transform-origin: top center;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2;
+  }
+
+  .envelope-flap.open {
+    transform: rotateX(180deg);
+  }
+
+  /* Lacre */
+  .seal {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px; height: 44px;
+    background: radial-gradient(circle, var(--gold) 0%, #b8892e 100%);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    z-index: 3;
+    box-shadow: 0 2px 12px rgba(212,168,83,0.6);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .seal.hide { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+
+  /* Carta saindo do envelope */
+  .letter-peek {
+    position: absolute;
+    bottom: 8px; left: 10%; right: 10%;
+    height: 70%;
+    background: var(--paper);
+    border-radius: 3px;
+    transform: translateY(0);
+    transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1) 0.6s;
+    z-index: 1;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.2);
+  }
+
+  .letter-peek.rise { transform: translateY(-60%); }
+
+  /* ===== BOTÃO ABRIR ===== */
+  #btn-open {
+    background: linear-gradient(135deg, var(--rose) 0%, #a85570 100%);
+    color: #fff;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-family: 'Georgia', serif;
+    font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    box-shadow: 0 4px 24px rgba(201,116,138,0.5);
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.6s;
+    animation: shimmer 2.5s ease-in-out infinite;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #btn-open::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: -60%;
+    width: 40%; height: 200%;
+    background: rgba(255,255,255,0.2);
+    transform: skewX(-20deg);
+    animation: shine 2.5s ease-in-out infinite;
+  }
+
+  @keyframes shine {
+    0%,100%{ left: -60% } 50%{ left: 120% }
+  }
+
+  @keyframes shimmer {
+    0%,100%{ box-shadow: 0 4px 24px rgba(201,116,138,0.5) }
+    50%{ box-shadow: 0 4px 40px rgba(201,116,138,0.85) }
+  }
+
+  #btn-open:hover { transform: translateY(-2px); }
+  #btn-open.hide { opacity: 0; pointer-events: none; }
+
+  /* ===== CARTA ABERTA ===== */
+  #letter-screen {
+    display: none;
+    position: relative;
+    z-index: 10;
+    width: min(680px, 94vw);
+    padding: 20px 16px 40px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  #letter-screen.show { display: block; }
+  #letter-screen.visible { opacity: 1; }
+
+  .letter-paper {
+    background: var(--paper);
+    border-radius: 4px 4px 8px 8px;
+    padding: clamp(28px, 6vw, 56px) clamp(24px, 6vw, 52px);
+    box-shadow: 0 8px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.2);
+    position: relative;
+    /* textura sutil */
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 27px,
+        rgba(180,150,130,0.08) 27px,
+        rgba(180,150,130,0.08) 28px
+      );
+  }
+
+  /* Dobra no topo */
+  .letter-paper::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--rose-light), var(--gold), var(--rose-light));
+    border-radius: 4px 4px 0 0;
+    opacity: 0.7;
+  }
+
+  .letter-text {
+    color: var(--text);
+    font-size: clamp(0.92rem, 2.2vw, 1.05rem);
+    line-height: 1.85;
+    min-height: 60px;
+  }
+
+  .word {
+    display: inline;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .word.visible { opacity: 1; transform: translateY(0); }
+
+  .word-mae { color: var(--rose); font-weight: bold; font-size: 1.15em; }
+  .word-sign { color: var(--rose); font-weight: bold; }
+
+  /* ===== MENSAGEM FINAL ===== */
+  #final-msg {
+    text-align: center;
+    margin-top: 36px;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+
+  #final-msg.show { opacity: 1; transform: scale(1); }
+
+  #final-msg p {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    color: var(--rose);
+    text-shadow: 0 0 30px rgba(201,116,138,0.6);
+    font-style: italic;
+    letter-spacing: 0.03em;
+  }
+
+  #btn-restart {
+    margin-top: 24px;
+    background: transparent;
+    border: 2px solid var(--rose-light);
+    color: var(--rose-light);
+    padding: 10px 28px;
+    border-radius: 50px;
+    font-family: 'Georgia', serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  #btn-restart:hover { background: var(--rose); color: #fff; border-color: var(--rose); }
+
+  /* ===== BOTÃO MÚSICA ===== */
+  #btn-music {
+    position: fixed;
+    bottom: 18px; right: 18px;
+    z-index: 100;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.3s;
+    display: none;
+  }
+
+  #btn-music:hover { background: rgba(255,255,255,0.2); }
+  #btn-music.active { background: rgba(201,116,138,0.4); }
+
+  /* ===== RESPONSIVO ===== */
+  @media (max-width: 480px) {
+    .letter-paper { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Partículas de fundo -->
+<div id="particles"></div>
+
+<!-- Tela inicial -->
+<div id="intro">
+  <p class="intro-phrase">Uma mensagem especial para a melhor mãe do mundo</p>
+
+  <div class="envelope-wrap" id="envelope">
+    <div class="letter-peek" id="letter-peek"></div>
+    <div class="envelope-body"></div>
+    <div class="envelope-flap" id="flap"></div>
+    <div class="seal" id="seal">❤️</div>
+  </div>
+
+  <button id="btn-open" onclick="openLetter()">Abrir minha carta ❤️</button>
+</div>
+
+<!-- Carta aberta -->
+<div id="letter-screen">
+  <div class="letter-paper">
+    <div class="letter-text" id="letter-text"></div>
+    <div id="final-msg">
+      <p>Nós te amamos, mãe. ❤️</p>
+      <button id="btn-restart" onclick="restart()">Ler novamente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Botão música -->
+<button id="btn-music" title="Música">🎵</button>
+
+<!-- Áudio: melodia suave gerada via Web Audio API -->
+<script>
+/* ===== PARTÍCULAS ===== */
+(function createParticles() {
+  const container = document.getElementById('particles');
+  const symbols = ['❤️','✨','🌸','💕','💫','🌷'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.fontSize = (10 + Math.random() * 14) + 'px';
+    p.style.animationDuration = (8 + Math.random() * 14) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    container.appendChild(p);
+  }
+})();
+
+/* ===== MÚSICA (Web Audio API — melodia simples e suave) ===== */
+let audioCtx = null;
+let musicPlaying = false;
+let musicNodes = [];
+
+function buildMusic() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+// Notas de uma melodia suave (frequências em Hz)
+const melody = [
+  261.63, 293.66, 329.63, 349.23, 392.00, 349.23, 329.63, 293.66,
+  261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 349.23, 329.63,
+  293.66, 329.63, 349.23, 392.00, 349.23, 329.63, 261.63, 261.63
+];
+
+function playMelody() {
+  if (!audioCtx || musicPlaying) return;
+  musicPlaying = true;
+
+  const master = audioCtx.createGain();
+  master.gain.setValueAtTime(0.18, audioCtx.currentTime);
+  master.connect(audioCtx.destination);
+
+  // Reverb simples via convolver
+  const reverb = audioCtx.createConvolver();
+  const reverbLen = audioCtx.sampleRate * 2;
+  const reverbBuf = audioCtx.createBuffer(2, reverbLen, audioCtx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = reverbBuf.getChannelData(c);
+    for (let i = 0; i < reverbLen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / reverbLen, 2);
+  }
+  reverb.buffer = reverbBuf;
+  reverb.connect(master);
+
+  let noteTime = audioCtx.currentTime + 0.1;
+  const noteDur = 0.55;
+  const gap = 0.58;
+
+  function scheduleLoop() {
+    if (!musicPlaying) return;
+    melody.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, noteTime + i * gap);
+      gain.gain.setValueAtTime(0, noteTime + i * gap);
+      gain.gain.linearRampToValueAtTime(0.6, noteTime + i * gap + 0.05);
+      gain.gain.linearRampToValueAtTime(0, noteTime + i * gap + noteDur);
+      osc.connect(gain);
+      gain.connect(reverb);
+      osc.start(noteTime + i * gap);
+      osc.stop(noteTime + i * gap + noteDur + 0.1);
+      musicNodes.push(osc);
+    });
+    noteTime += melody.length * gap;
+    // Reagendar loop
+    const loopDelay = (melody.length * gap) * 1000;
+    setTimeout(scheduleLoop, loopDelay - 500);
+  }
+
+  scheduleLoop();
+  document.getElementById('btn-music').classList.add('active');
+}
+
+function stopMusic() {
+  musicPlaying = false;
+  musicNodes.forEach(n => { try { n.stop(); } catch(e){} });
+  musicNodes = [];
+  document.getElementById('btn-music').classList.remove('active');
+}
+
+document.getElementById('btn-music').addEventListener('click', () => {
+  if (musicPlaying) stopMusic();
+  else { buildMusic(); playMelody(); }
+});
+
+/* ===== TEXTO DA CARTA ===== */
+const letterContent = [
+  { text: 'Mãe,', cls: 'word-mae' },
+  { br: true },{ br: true },
+  'Hoje nós quisemos escrever esse texto sem ser por alguma data especial ou por algum motivo específico. Só queríamos parar um pouquinho e dizer aquilo que talvez nem sempre consigamos falar olhando nos seus olhos.',
+  { br: true },{ br: true },
+  'Mãe, nós, Henrique e Larissa, queremos que você saiba o quanto você é importante para nós. Você é uma das pessoas mais especiais das nossas vidas, e não existe um jeito perfeito de agradecer por tudo o que você faz, por tudo o que já fez e por tudo o que ainda faz por nós todos os dias.',
+  { br: true },{ br: true },
+  'A gente sabe que nem sempre demonstramos o quanto somos gratos. Às vezes estamos distraídos, às vezes respondemos de qualquer jeito, às vezes reclamamos de coisas pequenas e acabamos esquecendo de enxergar tudo o que existe por trás de cada cuidado seu. Mas, mesmo quando não falamos, nós percebemos. Percebemos cada preocupação, cada conselho, cada abraço, cada esforço, cada vez que você colocou nossas necessidades antes das suas.',
+  { br: true },{ br: true },
+  'Você é aquela pessoa que está presente nos momentos bons e também nos momentos difíceis. É quem comemora nossas conquistas, quem tenta nos levantar quando estamos tristes e quem continua acreditando na gente até quando nós mesmos duvidamos. Seu amor é uma coisa que sentimos até nas pequenas coisas: em uma pergunta sobre como foi nosso dia, em um cuidado, em uma preocupação, em um conselho ou simplesmente no fato de você estar ali.',
+  { br: true },{ br: true },
+  'Nós temos tantas lembranças com você que seria impossível colocar todas neste texto. São tantos momentos, tantas risadas, tantas conversas, tantos dias simples que acabaram se tornando especiais justamente porque você estava com a gente. Talvez algumas dessas lembranças pareçam pequenas, mas para nós elas fazem parte das melhores partes da nossa história.',
+  { br: true },{ br: true },
+  'Também queremos agradecer por tudo. Por ter nos criado, por cuidar de nós, por nos ensinar, por ter paciência, por nos proteger, por nos dar broncas quando precisamos, por nos incentivar e, principalmente, por nunca deixar de nos amar. Obrigado por cada sacrifício que talvez nós nem conheçamos. Obrigado por cada vez que você ficou preocupada, cansada ou preocupada com alguma coisa e, mesmo assim, continuou sendo forte por nós.',
+  { br: true },{ br: true },
+  'Mãe, você não precisa ser perfeita para ser a melhor mãe do mundo. Para nós, você já é. Porque o que importa não é nunca errar, mas amar, cuidar, tentar e estar presente. E nisso você sempre foi incrível.',
+  { br: true },{ br: true },
+  'Queremos que você saiba que nós amamos você mais do que qualquer texto poderia explicar. Talvez as palavras nunca sejam suficientes para mostrar tudo o que sentimos, mas esperamos que, quando você ler isso, consiga sentir pelo menos um pouco do tamanho do nosso amor e da nossa gratidão.',
+  { br: true },{ br: true },
+  'Nós somos muito felizes por ter você como nossa mãe. E, independentemente de tudo o que acontecer na vida, você sempre será uma parte enorme de quem somos e de quem ainda vamos ser.',
+  { br: true },{ br: true },
+  'Obrigado por tudo, mãe. Por cada dia, cada momento, cada lembrança e cada demonstração de amor.',
+  { br: true },{ br: true },
+  'Nós te amamos muito.',
+  { br: true },{ br: true },
+  { text: 'Com todo o nosso amor,', cls: 'word-sign' },
+  { br: true },
+  { text: 'Henrique e Larissa. ❤️', cls: 'word-sign' }
+];
+
+/* Transforma o conteúdo em tokens (palavras + quebras) */
+function buildTokens() {
+  const tokens = [];
+  letterContent.forEach(item => {
+    if (item && item.br) {
+      tokens.push({ type: 'br' });
+    } else if (typeof item === 'string') {
+      item.split(' ').forEach((w, i, arr) => {
+        if (w) tokens.push({ type: 'word', text: w + (i < arr.length - 1 ? ' ' : ''), cls: '' });
+      });
+    } else if (item && item.text) {
+      // Palavra especial (pode ter espaços)
+      tokens.push({ type: 'word', text: item.text + ' ', cls: item.cls });
+    }
+  });
+  return tokens;
+}
+
+/* ===== ANIMAÇÃO DE ABERTURA ===== */
+function openLetter() {
+  const btn = document.getElementById('btn-open');
+  const intro = document.getElementById('intro');
+  const flap = document.getElementById('flap');
+  const seal = document.getElementById('seal');
+  const peek = document.getElementById('letter-peek');
+
+  btn.classList.add('hide');
+
+  // Iniciar música
+  buildMusic();
+  playMelody();
+  document.getElementById('btn-music').style.display = 'flex';
+  document.getElementById('btn-music').style.alignItems = 'center';
+  document.getElementById('btn-music').style.justifyContent = 'center';
+
+  // Abrir flap
+  setTimeout(() => {
+    seal.classList.add('hide');
+    flap.classList.add('open');
+  }, 400);
+
+  // Carta sobe
+  setTimeout(() => {
+    peek.classList.add('rise');
+  }, 1000);
+
+  // Fade out intro, fade in carta
+  setTimeout(() => {
+    intro.classList.add('hide');
+  }, 1800);
+
+  setTimeout(() => {
+    intro.style.display = 'none';
+    const ls = document.getElementById('letter-screen');
+    ls.classList.add('show');
+    requestAnimationFrame(() => requestAnimationFrame(() => ls.classList.add('visible')));
+    startTyping();
+  }, 2600);
+}
+
+/* ===== EFEITO PALAVRA POR PALAVRA ===== */
+function startTyping() {
+  const container = document.getElementById('letter-text');
+  container.innerHTML = '';
+  const tokens = buildTokens();
+  const spans = [];
+
+  // Renderizar todos os tokens (invisíveis)
+  tokens.forEach(token => {
+    if (token.type === 'br') {
+      container.appendChild(document.createElement('br'));
+    } else {
+      const span = document.createElement('span');
+      span.className = 'word' + (token.cls ? ' ' + token.cls : '');
+      span.textContent = token.text;
+      container.appendChild(span);
+      spans.push(span);
+    }
+  });
+
+  // Revelar palavra por palavra
+  let i = 0;
+  const delay = 110; // ms entre palavras
+
+  function revealNext() {
+    if (i >= spans.length) {
+      // Mostrar mensagem final
+      setTimeout(() => {
+        document.getElementById('final-msg').classList.add('show');
+      }, 600);
+      return;
+    }
+    spans[i].classList.add('visible');
+    i++;
+    setTimeout(revealNext, delay);
+  }
+
+  setTimeout(revealNext, 400);
+}
+
+/* ===== REINICIAR ===== */
+function restart() {
+  stopMusic();
+  const ls = document.getElementById('letter-screen');
+  ls.classList.remove('visible');
+  setTimeout(() => {
+    ls.classList.remove('show');
+    document.getElementById('final-msg').classList.remove('show');
+    document.getElementById('letter-text').innerHTML = '';
+
+    // Resetar envelope
+    document.getElementById('flap').classList.remove('open');
+    document.getElementById('seal').classList.remove('hide');
+    document.getElementById('letter-peek').classList.remove('rise');
+
+    const intro = document.getElementById('intro');
+    intro.style.display = '';
+    intro.classList.remove('hide');
+    document.getElementById('btn-open').classList.remove('hide');
+    document.getElementById('btn-music').style.display = 'none';
+  }, 800);
+}
+</script>
+</body>
+</html>
